@@ -1,57 +1,43 @@
 # AuthTemplate
 
-**A reusable authentication and account-management foundation for ASP.NET Core APIs.**
+A .NET 10 starter for ASP.NET Core APIs that need accounts, sign-in and role-based access. The starter uses ASP.NET Core Identity and PostgreSQL, with separate endpoint groups for authentication, profiles and administration.
 
-`C#` · `.NET 10` · `ASP.NET Core` · `JWT` · `EF Core` · `PostgreSQL`
-
-AuthTemplate brings common authentication, authorization, profile-management and administrative operations into a configurable minimal API starter. It is an independently developed project intended to reduce repetitive infrastructure work when starting a backend application.
-
-## What it provides
-
-| Area | Capabilities |
+| Area | Start here |
 | --- | --- |
-| Authentication | Registration, login, refresh and logout |
-| Profile management | Profile retrieval and updates, email/password changes, deactivation, reactivation and soft deletion |
-| Administration | User and role queries, promotion/demotion, refresh-token revocation, password reset and deletion management |
-| API infrastructure | FluentValidation, centralized exception handling, configurable CORS, OpenAPI and Scalar |
-| Developer experience | Serilog structured logging, centralized package versions, strict compiler/analyzer settings |
+| Sign-in | The [authentication endpoints](AuthTemplate/Endpoints/AuthenticationEndpoints.cs) handle registration, login, refresh and logout under `/api/auth`. Login sets the access and refresh tokens in secure HTTP-only cookies. |
+| Accounts | The [profile endpoints](AuthTemplate/Endpoints/ProfileManagementEndpoints.cs) handle profile and credential changes, deactivation and reactivation. |
+| Admin | The [administrator endpoints](AuthTemplate/Endpoints/AdministratorEndpoints.cs) handle user lookup, role changes and token revocation. |
 
-## Design
+## Run locally
 
-```mermaid
-flowchart TD
-    Client[API client] --> Pipeline[ASP.NET Core pipeline]
-    Pipeline --> Endpoints[Minimal API endpoints]
-    Endpoints --> Services[Application services]
-    Services --> Persistence[Identity and EF Core persistence]
-    Persistence --> Database[(PostgreSQL)]
-```
-
-The endpoint groups separate authentication, profile and administration concerns. Startup wires validation, logging, persistence, authentication and authorization before mapping endpoints.
-
-- [Application composition](AuthTemplate/Program.cs)
-- [API endpoint definitions](AuthTemplate/Endpoints/)
-- [Build policy](Directory.Build.props) and [dependency management](Directory.Packages.props)
-
-## Getting started
-
-Requirements: .NET 10 SDK, PostgreSQL and a development HTTPS certificate if needed.
+Use the .NET 10 SDK and a local PostgreSQL database. From the repository root:
 
 ```bash
-git clone https://github.com/I-Do-CS/AuthTemplate.git
-cd AuthTemplate
-dotnet restore AuthTemplate.slnx
-dotnet build AuthTemplate.slnx
+dotnet dev-certs https --trust
 ```
 
-Review [appsettings.json](AuthTemplate/appsettings.json) for the configuration schema. Use environment variables or .NET user secrets to supply local values for `ConnectionStrings:Default`, `JwtOptions`, `CorsOptions` and `InitialAdminOptions`.
+Use [appsettings.json](AuthTemplate/appsettings.json) as the configuration reference. Supply local values as environment variables in the shell that starts the API.
+
+| Environment variable | Value |
+| --- | --- |
+| `ConnectionStrings__Default` | Connection string for your local PostgreSQL database |
+| `JwtOptions__Secret` | A signing key for local development |
+| `JwtOptions__Issuer` and `JwtOptions__Audience` | The issuer and audience for your app |
+| `InitialAdminOptions__AddInitialAdmin` | `false` for a sign-in demo, or `true` with your own `InitialAdminOptions__Email` and `InitialAdminOptions__Password` |
 
 ```bash
-dotnet run --project AuthTemplate/AuthTemplate.csproj
+dotnet run --project AuthTemplate/AuthTemplate.csproj --launch-profile https
 ```
 
-In Development, startup applies database migrations and exposes OpenAPI and Scalar. Use the API reference to inspect the routes and payloads. Review configuration and security requirements before deploying this starter.
+The Development profile applies database migrations on startup. Open [Scalar](https://localhost:5001/scalar/v1) to try registration and login, then call `GET /api/profile` in the same browser session.
 
-## Author and license
+## Use it as a template
 
-Independent project by [Ali Ghelichkhani](https://github.com/I-Do-CS). See [LICENSE.txt](LICENSE.txt) for the included MIT license text.
+From the repository root, install the local [template](.template.config/template.json) and scaffold a sibling project.
+
+```bash
+dotnet new install .
+dotnet new auth-api -n MyApi -o ../MyApi
+```
+
+[Program.cs](AuthTemplate/Program.cs) ties together the endpoint groups, FluentValidation, exception handling and Serilog. See [LICENSE.txt](LICENSE.txt) for the included license.
